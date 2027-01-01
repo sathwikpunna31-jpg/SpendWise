@@ -14,6 +14,7 @@ import {
   formatDateHeading,
   formatINR,
   formatMonthLabel,
+  getTodayISO,
   shiftMonthKey,
 } from '../utils/format';
 
@@ -97,6 +98,11 @@ describe('format utilities', () => {
     expect(formatDateHeading('2027-01-02', '2027-01-02')).toBe('Today');
     expect(formatDateHeading('2027-01-01', '2027-01-02')).toBe('Yesterday');
   });
+
+  it('returns device local YYYY-MM-DD date string', () => {
+    const dt = new Date(2027, 0, 5, 23, 55, 0);
+    expect(getTodayISO(dt)).toBe('2027-01-05');
+  });
 });
 
 describe('analytics and Family vs Personal separation', () => {
@@ -176,6 +182,27 @@ describe('sharing text generation', () => {
     expect(text).toContain('Personal Expense Summary');
     expect(text).toContain('Cold brew');
     expect(text).not.toContain('DMart monthly run');
+  });
+
+  it('uses category name in share summary when description is empty', () => {
+    const noDescExpense: Expense = {
+      id: 'e-empty-desc',
+      amount: 600,
+      type: 'family',
+      categoryId: 'fam-1',
+      categoryName: 'Groceries',
+      description: '',
+      date: '2027-01-03',
+      createdAt: '2027-01-03T10:00:00Z',
+      updatedAt: '2027-01-03T10:00:00Z',
+    };
+    const text = buildShareSummaryText({
+      expenses: [noDescExpense],
+      categories: sampleCategories,
+      monthKey: '2027-01',
+      scope: 'family',
+    });
+    expect(text).toContain('3 Jan — Groceries: ₹600');
   });
 });
 

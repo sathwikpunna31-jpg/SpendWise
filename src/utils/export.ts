@@ -79,7 +79,8 @@ export function buildShareSummaryText(params: {
     lines.push('', scope === 'all' ? '*Transactions:*' : '*Recent Entries:*');
     for (const exp of preview) {
       const tag = scope === 'all' ? ` [${exp.type === 'family' ? 'Family' : 'Personal'}]` : '';
-      lines.push(`• ${formatShortDate(exp.date)} — ${exp.description}: ${formatINR(exp.amount)}${tag}`);
+      const label = exp.description.trim() || exp.categoryName || 'Expense';
+      lines.push(`• ${formatShortDate(exp.date)} — ${label}: ${formatINR(exp.amount)}${tag}`);
     }
     if (scoped.length > 15) {
       lines.push(`...and ${scoped.length - 15} more ${scoped.length - 15 === 1 ? 'entry' : 'entries'}.`);
@@ -214,7 +215,7 @@ export async function exportMonthlyPDF(params: {
       scoped.length > 0
         ? scoped.map((e) => [
             e.date,
-            e.description,
+            e.description.trim() || e.categoryName || 'Expense',
             e.categoryName,
             e.type === 'family' ? 'Family' : 'Personal',
             e.paymentMethod ?? '-',
@@ -297,7 +298,7 @@ export async function exportMonthlyExcel(params: {
     ['Date', 'Description', 'Category', 'Type', 'Payment Method', 'Amount (INR)'],
     ...scoped.map((e) => [
       e.date,
-      e.description,
+      e.description.trim() || e.categoryName || 'Expense',
       e.categoryName,
       e.type === 'family' ? 'Family' : 'Personal',
       e.paymentMethod ?? '',

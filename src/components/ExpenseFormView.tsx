@@ -79,9 +79,10 @@ export function ExpenseFormView({
     }
   }, [type, typeCategories, selectedCategoryId, initialExpense]);
 
-  // Autofocus amount input for fast <10s entry
+  // Autofocus amount input and ensure today's local date is selected for new entries
   useEffect(() => {
     if (!isEdit) {
+      setDate(getTodayISO());
       const timer = setTimeout(() => amountRef.current?.focus(), 80);
       return () => clearTimeout(timer);
     }
@@ -119,10 +120,6 @@ export function ExpenseFormView({
 
     const chosenCat = typeCategories.find((c) => c.id === selectedCategoryId);
     const trimmedDesc = description.trim();
-    if (!trimmedDesc) {
-      setError('Please enter a short reason or description.');
-      return;
-    }
 
     if (!chosenCat && !(isEdit && initialExpense?.categoryName)) {
       setError('Please select or create a category.');
@@ -145,6 +142,13 @@ export function ExpenseFormView({
         updatedAt: now,
       };
       await onSave(expense, isEdit);
+      if (!isEdit) {
+        setAmountStr('');
+        setDescription('');
+        setDate(getTodayISO());
+        setPaymentMethod(undefined);
+        setSaving(false);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save expense.');
       setSaving(false);
@@ -337,7 +341,7 @@ export function ExpenseFormView({
               htmlFor="expense-description"
               className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2"
             >
-              Reason / Description
+              Reason / Description (optional)
             </label>
             <input
               id="expense-description"

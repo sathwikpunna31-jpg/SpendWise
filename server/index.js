@@ -21,7 +21,7 @@ const expenseSchema = new mongoose.Schema(
     type: { type: String, enum: ['family', 'personal'], required: true, index: true },
     categoryId: { type: String, default: '' },
     categoryName: { type: String, default: 'Uncategorized' },
-    description: { type: String, required: true },
+    description: { type: String, default: '' },
     date: { type: String, required: true, index: true },
     paymentMethod: { type: String, default: undefined },
     createdAt: { type: String, required: true },
