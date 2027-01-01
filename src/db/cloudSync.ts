@@ -1,7 +1,6 @@
 import type { AppSettings, BackupPayload, Category, Expense } from '../types';
 
 const API_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
-const ENV_API_SECRET = (import.meta.env.VITE_API_SECRET || '').trim();
 const LS_KEY = 'spendwise_api_key';
 
 export function isCloudConfigured(): boolean {
@@ -13,7 +12,6 @@ export function getCloudApiUrl(): string {
 }
 
 export function getApiSecret(): string {
-  if (ENV_API_SECRET) return ENV_API_SECRET;
   try {
     return (localStorage.getItem(LS_KEY) || '').trim();
   } catch {

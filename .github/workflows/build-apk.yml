@@ -31,7 +31,6 @@ jobs:
       - name: Build web app
         env:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
-          VITE_API_SECRET: ${{ secrets.VITE_API_SECRET }}
         run: npm run build
 
       - name: Sync Capacitor Android project
